@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: daily-expense-calculator
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 app.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: EXPENSE_DB_PATH
+        value: /data/expenses.db
+    # Note: persistent disks on Render require a paid plan.
+    # For a free persistent host, deploy on PythonAnywhere or run the Dockerfile on a host with a volume.
+    disk:
+      name: expenses-data
+      mountPath: /data
+      sizeGB: 1

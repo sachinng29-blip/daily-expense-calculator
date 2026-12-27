@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Expense Calculator</title>
+  <meta name="description" content="Track daily, weekly, monthly, and yearly expenses by category with interactive spending graphs and local SQLite storage.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Crect x='6' y='9' width='20' height='14' rx='3' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M6 14h20M10 19h5' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+            <path d="M3 10h18"></path>
+            <path d="M7 15h4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Daily Expense Calculator</h1>
+          <p class="brand-subtitle">Local SQLite ledger &amp; category analytics</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="btn-categories">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 6h16M4 12h10M4 18h6"></path>
+            <circle cx="18" cy="15" r="3"></circle>
+          </svg>
+          <span>Categories</span>
+        </button>
+        <button type="button" class="btn btn-secondary" id="btn-export">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Export CSV</span>
+        </button>
+        <button type="button" class="btn btn-icon" id="btn-settings" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="timeframe-strip" aria-label="Spending totals by timeframe">
+      <button type="button" class="snapshot-card" data-period="daily" id="snap-daily">
+        <span class="snapshot-label">Daily</span>
+        <strong class="snapshot-value tabular" id="snap-daily-val">₹0</strong>
+        <span class="snapshot-meta">Selected day</span>
+      </button>
+      <button type="button" class="snapshot-card" data-period="weekly" id="snap-weekly">
+        <span class="snapshot-label">Weekly</span>
+        <strong class="snapshot-value tabular" id="snap-weekly-val">₹0</strong>
+        <span class="snapshot-meta">Mon – Sun</span>
+      </button>
+      <button type="button" class="snapshot-card active" data-period="monthly" id="snap-monthly">
+        <span class="snapshot-label">Monthly</span>
+        <strong class="snapshot-value tabular" id="snap-monthly-val">₹0</strong>
+        <span class="snapshot-meta">Calendar month</span>
+      </button>
+      <button type="button" class="snapshot-card" data-period="yearly" id="snap-yearly">
+        <span class="snapshot-label">Yearly</span>
+        <strong class="snapshot-value tabular" id="snap-yearly-val">₹0</strong>
+        <span class="snapshot-meta">Full year</span>
+      </button>
+    </section>
+
+    <section class="navigator-bar" aria-label="Period navigation">
+      <div class="nav-controls">
+        <button type="button" class="btn btn-icon btn-nav" id="btn-prev" aria-label="Previous period" title="Previous">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <div class="period-heading">
+          <h2 id="active-period-label">Loading…</h2>
+          <span class="delta-badge" id="active-period-delta"></span>
+        </div>
+        <button type="button" class="btn btn-icon btn-nav" id="btn-next" aria-label="Next period" title="Next">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-today">Today</button>
+      </div>
+
+      <div class="nav-metrics">
+        <div class="mini-metric">
+          <span class="mini-label">Avg / day</span>
+          <strong class="tabular" id="metric-avg-day">₹0</strong>
+        </div>
+        <div class="mini-metric">
+          <span class="mini-label">Entries</span>
+          <strong class="tabular" id="metric-count">0</strong>
+        </div>
+        <div class="mini-metric">
+          <span class="mini-label">Top category</span>
+          <strong id="metric-top-cat">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="budget-banner hidden" id="budget-banner" aria-label="Monthly budget progress">
+      <div class="budget-info">
+        <span class="budget-title">Monthly Budget</span>
+        <span class="budget-numbers tabular" id="budget-numbers"></span>
+      </div>
+      <div class="budget-track">
+        <div class="budget-fill" id="budget-fill"></div>
+      </div>
+      <span class="budget-status" id="budget-status"></span>
+    </section>
+
+    <main class="workspace-grid">
+      <!-- Left Column: Expense Calculator Form -->
+      <aside class="entry-column">
+        <section class="card form-card" aria-labelledby="form-heading">
+          <div class="card-header">
+            <h3 id="form-heading">Add Expense</h3>
+            <button type="button" class="btn-link hidden" id="btn-cancel-edit">Cancel edit</button>
+          </div>
+
+          <form id="expense-form" novalidate>
+            <input type="hidden" id="edit-expense-id" value="">
+
+            <div class="field">
+              <label for="input-amount">Amount</label>
+              <div class="amount-input-wrap">
+                <span class="currency-prefix" id="form-currency-symbol">₹</span>
+                <input
+                  type="number"
+                  id="input-amount"
+                  inputmode="decimal"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0.00"
+                  required
+                  autocomplete="off"
+                >
+              </div>
+              <div class="quick-amounts" aria-label="Quick amount shortcuts">
+                <button type="button" class="chip-btn" data-add="50">+50</button>
+                <button type="button" class="chip-btn" data-add="100">+100</button>
+                <button type="button" class="chip-btn" data-add="500">+500</button>
+                <button type="button" class="chip-btn" data-add="1000">+1000</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label-row">
+                <label>Category</label>
+                <button type="button" class="btn-link" id="btn-quick-cat">+ New</button>
+              </div>
+              <div class="category-picker" id="category-picker" role="radiogroup" aria-label="Select expense category"></div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="input-date">Date</label>
+                <input type="date" id="input-date" required>
+              </div>
+              <div class="field">
+                <label for="input-payment">Paid via</label>
+                <select id="input-payment">
+                  <option value="UPI">UPI</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Card">Card</option>
+                  <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-note">Note <span class="optional">(optional)</span></label>
+              <input type="text" id="input-note" maxlength="200" placeholder="Lunch, metro pass, electricity bill…">
+            </div>
+
+            <p class="form-error hidden" id="form-error" role="alert"></p>
+
+            <button type="submit" class="btn btn-primary btn-block" id="btn-submit-expense">
+              Add Expense
+            </button>
+          </form>
+        </section>
+      </aside>
+
+      <!-- Right Column: Analytics Graphs + Category Breakdown + Ledger -->
+      <div class="content-column">
+        <section class="card chart-card" aria-labelledby="trend-chart-title">
+          <div class="card-header chart-header">
+            <div>
+              <h3 id="trend-chart-title">Spending Graph</h3>
+              <p class="card-subtext" id="trend-chart-subtitle">Click any bar or point to inspect that period</p>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented" role="group" aria-label="Chart range">
+                <button type="button" class="seg-btn active" id="chart-scope-primary" data-scope="primary">Current</button>
+                <button type="button" class="seg-btn" id="chart-scope-secondary" data-scope="secondary">History</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Chart type">
+                <button type="button" class="seg-btn active" id="chart-type-bar" data-type="bar" title="Bar chart">Bars</button>
+                <button type="button" class="seg-btn" id="chart-type-line" data-type="line" title="Area line chart">Line</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-stage" id="trend-chart-stage">
+            <canvas id="trend-canvas" aria-label="Expense spending trend graph"></canvas>
+            <div class="chart-tooltip hidden" id="chart-tooltip" role="status"></div>
+          </div>
+        </section>
+
+        <section class="card breakdown-card" aria-labelledby="breakdown-heading">
+          <div class="card-header">
+            <div>
+              <h3 id="breakdown-heading">Category Usage</h3>
+              <p class="card-subtext">Share of total spending for this period</p>
+            </div>
+            <button type="button" class="btn-link hidden" id="btn-clear-cat-filter">Clear filter</button>
+          </div>
+
+          <div class="breakdown-body">
+            <div class="donut-wrap">
+              <svg id="donut-svg" viewBox="0 0 200 200" width="188" height="188" role="img" aria-label="Category breakdown donut chart"></svg>
+              <div class="donut-center">
+                <span class="donut-center-label" id="donut-center-label">Total</span>
+                <strong class="donut-center-value tabular" id="donut-center-value">₹0</strong>
+              </div>
+            </div>
+            <div class="category-bars" id="category-bars"></div>
+          </div>
+        </section>
+
+        <section class="card ledger-card" aria-labelledby="ledger-heading">
+          <div class="card-header ledger-header">
+            <div>
+              <h3 id="ledger-heading">Expenses</h3>
+              <p class="card-subtext" id="ledger-summary">0 entries</p>
+            </div>
+            <div class="ledger-filters">
+              <input type="search" id="filter-search" placeholder="Search notes or category…" aria-label="Search expenses">
+              <select id="filter-category" aria-label="Filter by category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ledger-container"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Manage Categories Modal -->
+  <div class="modal-backdrop hidden" id="modal-categories" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h3 id="cat-modal-title">Manage Categories</h3>
+        <button type="button" class="btn btn-icon" data-close-modal="modal-categories" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="category-form" class="cat-add-form">
+          <input type="text" id="cat-new-name" maxlength="40" placeholder="New category name (e.g. Subscriptions)" required>
+          <div class="cat-color-row" id="cat-color-swatches" role="radiogroup" aria-label="Category color"></div>
+          <div class="cat-icon-row" id="cat-icon-picker" role="radiogroup" aria-label="Category icon"></div>
+          <p class="form-error hidden" id="cat-form-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary" id="btn-add-category">Add Category</button>
+        </form>
+
+        <div class="cat-list-wrap">
+          <h4 class="modal-section-title">Existing categories</h4>
+          <ul class="cat-manage-list" id="cat-manage-list"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h3 id="settings-modal-title">Settings &amp; Data</h3>
+        <button type="button" class="btn btn-icon" data-close-modal="modal-settings" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="settings-form" class="stack-form">
+          <div class="field">
+            <label for="setting-currency">Currency</label>
+            <select id="setting-currency"></select>
+          </div>
+          <div class="field">
+            <label for="setting-budget">Monthly Budget Target <span class="optional">(0 to hide)</span></label>
+            <input type="number" id="setting-budget" min="0" step="100" placeholder="0">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Save Settings</button>
+        </form>
+
+        <hr class="divider">
+
+        <div class="data-actions">
+          <h4 class="modal-section-title">Database Tools</h4>
+          <p class="card-subtext">Explore graphs with realistic sample data, or clear recorded expenses to start fresh.</p>
+          <div class="data-btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-seed-data">Load Sample Data</button>
+            <button type="button" class="btn btn-danger-outline" id="btn-clear-data">Clear All Expenses</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
